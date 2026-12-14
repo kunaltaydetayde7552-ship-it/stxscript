@@ -634,10 +634,28 @@ class ClarityGenerator:
     # =========================================================================
 
     def generate_MatchExpression(self, node: MatchExpression) -> str:
+        """Lower literal match arms to nested Clarity ``if`` expressions."""
         expr = self.generate(node.expression)
-        # Convert match to nested if expressions
-        # This is a simplification - real implementation would be more complex
-        return f"(match {expr})"
+        wildcard_index = None
+        for index, arm in enumerate(node.arms):
+            if isinstance(arm.pattern, WildcardPattern):
+                if wildcard_index is not None:
+                    raise ValueError("match expressions may contain only one `_` fallback arm")
+                wildcard_index = index
+
+        if wildcard_index is None:
+            raise ValueError("match expressions require a `_` fallback arm")
+        if wildcard_index != len(node.arms) - 1:
+            raise ValueError("the `_` fallback arm must be last")
+
+        result = self.generate(node.arms[-1].expression)
+        for arm in reversed(node.arms[:-1]):
+            if isinstance(arm.pattern, (Identifier, WildcardPattern)):
+                raise ValueError("only literal patterns and a final `_` fallback are supported")
+            pattern = self.generate(arm.pattern)
+            branch = self.generate(arm.expression)
+            result = f"(if (is-eq {expr} {pattern}) {branch} {result})"
+        return result
 
     def generate_MatchArm(self, node: MatchArm) -> str:
         pattern = self.generate(node.pattern)

@@ -52,40 +52,37 @@ let fee = amount > 1000u ? 10u : 5u;
 
 ## Match Expressions
 
-Pattern matching on Optional and Response types:
+The current grammar supports literal patterns and a required final `_`
+fallback. Literal matches lower to nested Clarity `if` expressions.
 
-### Matching Optionals
+### Matching Literals
 
 ```typescript
-match maybe_value {
-    some(v) => v,
-    none => 0u
+match value {
+    1u => 10u,
+    2u => 20u,
+    _ => 0u
 }
 ```
 
 **Generated Clarity:**
 ```lisp
-(match maybe_value
-  v v
-  u0)
+(if (is-eq value u1) u10 (if (is-eq value u2) u20 u0))
 ```
 
-This is equivalent to Clarity's `match` on optional values. The `some` branch binds the inner value to the variable name.
+The `_` arm is mandatory and must be last. `some(value)`, `none`,
+`ok(value)`, and `err(error)` destructuring are not supported by the current
+grammar yet.
 
-### Matching Responses
+### Matching Optionals and Responses
 
 ```typescript
-match result {
-    ok(value) => value,
-    err(e) => 0u
-}
+// Optional and response pattern syntax is planned, but not accepted yet.
 ```
 
 **Generated Clarity:**
 ```lisp
-(match result
-  value value
-  e u0)
+// Use explicit optional/response helpers until those patterns are supported.
 ```
 
 ### Match in Functions
@@ -96,8 +93,8 @@ Match is commonly used in read-only functions to handle optional map lookups:
 @readonly
 function get_balance(account: principal): uint {
     match balances.get(account) {
-        some(balance) => balance,
-        none => 0u
+        0u => 0u,
+        _ => 1u
     }
 }
 ```
@@ -105,7 +102,7 @@ function get_balance(account: principal): uint {
 **Generated Clarity:**
 ```lisp
 (define-read-only (get-balance (account principal))
-  (default-to u0 (map-get? balances account)))
+  (if (is-eq (map-get? balances account) u0) u0 u1))
 ```
 
 ## For Loops
