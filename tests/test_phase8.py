@@ -152,54 +152,52 @@ class TestTupleTypes(unittest.TestCase):
 
 
 class TestGenerics(unittest.TestCase):
-    """Test generic type parameters (8A.3)."""
+    """Generic declarations fail clearly until Clarity supports them."""
 
     def setUp(self):
         self.transpiler = StxScriptTranspiler()
 
-    def test_simple_generic_function(self):
-        """Generic function with one type parameter."""
+    def test_simple_generic_function_is_rejected(self):
+        """A generic function must not be silently lowered to int."""
         code = """
         function identity<T>(x: T): T {
             return x;
         }
         """
-        result = self.transpiler.transpile(code)
-        self.assertIn("define-private", result)
-        self.assertIn("identity", result)
+        with self.assertRaisesRegex(SemanticError, "Generic functions are not supported"):
+            self.transpiler.transpile(code)
 
-    def test_generic_function_two_params(self):
-        """Generic function with two type parameters."""
+    def test_generic_function_two_params_is_rejected(self):
+        """All generic parameters are rejected, not just the first."""
         code = """
         function pair<T, U>(first: T, second: U): bool {
             return true;
         }
         """
-        result = self.transpiler.transpile(code)
-        self.assertIn("define-private", result)
-        self.assertIn("pair", result)
+        with self.assertRaisesRegex(SemanticError, "Generic functions are not supported"):
+            self.transpiler.transpile(code)
 
-    def test_generic_function_call(self):
-        """Calling a generic function."""
+    def test_generic_function_call_is_rejected(self):
+        """Calls cannot bypass the declaration-level rejection."""
         code = """
         function identity<T>(x: T): T {
             return x;
         }
         let num: int = identity(5);
         """
-        result = self.transpiler.transpile(code)
-        self.assertIn("identity", result)
+        with self.assertRaisesRegex(SemanticError, "Generic functions are not supported"):
+            self.transpiler.transpile(code)
 
-    def test_generic_with_concrete_types(self):
-        """Generic function used with concrete types."""
+    def test_generic_with_concrete_types_is_rejected(self):
+        """Concrete call-site arguments do not make generics supported."""
         code = """
         function first<T>(x: T, y: int): T {
             return x;
         }
         let result: string = first("hello", 42);
         """
-        result = self.transpiler.transpile(code)
-        self.assertIn("first", result)
+        with self.assertRaisesRegex(SemanticError, "Generic functions are not supported"):
+            self.transpiler.transpile(code)
 
 
 class TestWhileLoops(unittest.TestCase):

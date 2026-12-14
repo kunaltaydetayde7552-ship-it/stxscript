@@ -620,6 +620,19 @@ class ASTSemanticAnalyzer(ASTVisitor):
         self.current_function = node
         self.has_returned = False
 
+        # Clarity has no generic functions.  Reject them during semantic
+        # analysis instead of allowing the generator to erase every type
+        # parameter to ``int`` and silently emit a different contract.
+        if node.type_params:
+            params = ", ".join(node.type_params)
+            self.error(
+                f"Generic functions are not supported: '{node.name}<{params}>'",
+                node,
+                "Use concrete Clarity-compatible types instead",
+            )
+            self.current_function = old_function
+            return
+
         self.symbols.enter_scope(node.name)
 
         # Register type parameters in scope (for generic functions)

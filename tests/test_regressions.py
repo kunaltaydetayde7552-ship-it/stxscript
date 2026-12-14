@@ -5,6 +5,19 @@ import unittest
 
 import stxscript
 from stxscript import StxScriptTranspiler
+from stxscript.transpiler import SemanticError
+
+
+class TestUnsupportedGenerics(unittest.TestCase):
+    def test_generic_function_is_rejected_before_int_erasure(self):
+        code = "function identity<T>(value: T): T { return value; }"
+
+        message = "Generic functions are not supported"
+        with self.assertRaisesRegex(SemanticError, message) as caught:
+            StxScriptTranspiler().transpile(code)
+
+        self.assertIn("identity<T>", str(caught.exception))
+        self.assertNotIn("define-private", str(caught.exception))
 
 
 class TestReadOnlyDecorator(unittest.TestCase):

@@ -209,24 +209,10 @@ type Balances = List<uint>;
 
 ## Generics
 
-Functions can be parameterized over types:
-
-```typescript
-function identity<T>(value: T): T {
-    return value;
-}
-
-function pair<T, U>(first: T, second: U): { a: T, b: U } {
-    return { a: first, b: second };
-}
-```
-
-Generic type parameters are resolved at the call site:
-
-```typescript
-let x = identity<uint>(42u);
-let p = pair<uint, string>(1u, "hello");
-```
+Generic function declarations are reserved for future language support. They
+are rejected by semantic analysis today because Clarity has no generic
+functions; type parameters must not be silently lowered to `int`. Use
+concrete Clarity-compatible types instead.
 
 ## Type Inference
 

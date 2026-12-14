@@ -167,34 +167,10 @@ let sum = fold(numbers, 0u, (acc, x) => acc + x);
 
 ## Generic Functions
 
-Functions can be parameterized over types using angle brackets:
-
-```typescript
-function identity<T>(value: T): T {
-    return value;
-}
-
-function swap<T, U>(a: T, b: U): { first: U, second: T } {
-    return { first: b, second: a };
-}
-```
-
-### Multiple Type Parameters
-
-```typescript
-function pair<T, U>(first: T, second: U): { a: T, b: U } {
-    return { a: first, b: second };
-}
-```
-
-### Calling Generic Functions
-
-Type parameters can be explicitly specified:
-
-```typescript
-let x = identity<uint>(42u);
-let p = pair<uint, string>(1u, "hello");
-```
+Generic function declarations parse for forward compatibility, but they are
+not supported by the Clarity backend. The semantic analyzer rejects them with
+an actionable error instead of silently substituting `int` for each type
+parameter. Use concrete Clarity-compatible types in contract functions.
 
 ## Function Patterns
 
