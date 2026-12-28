@@ -59,9 +59,9 @@ fallback. Literal matches lower to nested Clarity `if` expressions.
 
 ```typescript
 match value {
-    1u => 10u,
-    2u => 20u,
-    _ => 0u
+    1u => 10u;
+    2u => 20u;
+    _ => 0u;
 }
 ```
 
@@ -93,8 +93,8 @@ Match is commonly used in read-only functions to handle optional map lookups:
 @readonly
 function get_balance(account: principal): uint {
     match balances.get(account) {
-        0u => 0u,
-        _ => 1u
+        0u => 0u;
+        _ => 1u;
     }
 }
 ```
