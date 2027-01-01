@@ -80,16 +80,9 @@ function validate_amount(amount: uint): bool {
 
 ### Example 4: Generic Functions
 
-**StxScript:**
-```typescript
-function identity<T>(value: T): T {
-    return value;
-}
-
-function first<T>(list: List<T>): Optional<T> {
-    return list[0];
-}
-```
+Generic function declarations are not supported by the Clarity backend. The
+semantic analyzer rejects type parameters instead of silently lowering them to
+`int`; write a concrete function signature for each supported type.
 
 ## Control Flow Examples
 

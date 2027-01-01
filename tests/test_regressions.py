@@ -70,6 +70,30 @@ class TestSizedStrings(unittest.TestCase):
                 StxScriptTranspiler().transpile(source)
 
 
+class TestUnsupportedGenerics(unittest.TestCase):
+    def test_generic_function_is_rejected_before_int_erasure(self):
+        code = "function identity<T>(value: T): T { return value; }"
+
+        message = "Generic functions are not supported"
+        with self.assertRaisesRegex(SemanticError, message) as caught:
+            StxScriptTranspiler().transpile(code)
+
+        self.assertIn("identity<T>", str(caught.exception))
+        self.assertNotIn("define-private", str(caught.exception))
+
+    def test_bare_type_parameter_in_variable_is_rejected(self):
+        code = "let x: T = 1;"
+
+        with self.assertRaisesRegex(SemanticError, "Generic type parameters are not supported"):
+            StxScriptTranspiler().transpile(code)
+
+    def test_bare_type_parameter_in_function_return_is_rejected(self):
+        code = "function getValue(): T { return 1; }"
+
+        with self.assertRaisesRegex(SemanticError, "Generic type parameters are not supported"):
+            StxScriptTranspiler().transpile(code)
+
+
 class TestReadOnlyDecorator(unittest.TestCase):
     def test_readonly_decorator_emits_define_read_only(self):
         code = """

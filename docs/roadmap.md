@@ -12,7 +12,7 @@ The development phases below are complete as tooling, but the generated Clarity 
 - Comprehensive type system with inference
 - Control flow (if/else, match, for, while loops)
 - Data structures (lists, tuples, maps, optionals)
-- Generic types and type aliases
+- Type aliases; generic type declarations are rejected by semantic analysis
 - Lambda expressions and traits
 - IDE integration with LSP server
 - VS Code extension with syntax highlighting
@@ -27,7 +27,7 @@ The development phases below are complete as tooling, but the generated Clarity 
 - Added `bool` as type alias for `boolean`
 - Response<T, E> with proper type parsing
 - Lambda in const declarations
-- Complex generic type syntax
+- Complex generic type syntax parsing (generic declarations remain unsupported)
 - Bitwise operators: `&`, `|`, `^`, `~`, `<<`, `>>`
 - Optional chaining: `?.`
 - Null coalescing: `??`
@@ -46,7 +46,7 @@ The development phases below are complete as tooling, but the generated Clarity 
 ### Phase 8: Advanced Language Features
 
 - Type aliases: `type Amount = uint;`
-- Generic type parameters: `<T>`, `<T, U>`
+- Generic type parameter parsing and semantic rejection: `<T>`, `<T, U>`
 - Buffer sizes: `buffer<32>` to `(buff 32)`
 - For loops: Compile to `fold` over range
 - While loops: Bounded fold with max iterations

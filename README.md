@@ -39,7 +39,8 @@ StxScript is experimental (v0.3.0). It covers a subset of Clarity, and some cons
 | | |
 |---|---|
 | **Works** | Constants, data variables (`let` at top level, read with `var-get`), maps (`get`/`set`/`delete`), read-only/public/private functions, if/else with returns on both branches, Response/Optional helpers, traits, bitwise operators, top-level typed lambdas, sized strings (`string<N>`, `utf8<N>`), explicit Clarity version targeting (4, 5, 6; default 6), typed TypeScript call helpers (`--emit-ts`), the CLI, LSP and VS Code extension |
-| **In progress** | `let`/`const` inside functions, `if` without `else`, `for`/`while`, `match`, generics, bounded `list` types, Stacks built-ins (see [Limitations & coverage](#limitations--coverage)) |
+| **In progress** | `let`/`const` inside functions, `if` without `else`, `for`/`while`, `match`, bounded `list` types, Stacks built-ins (see [Limitations & coverage](#limitations--coverage)) |
+| **Unsupported** | Generic function/type parameter declarations are rejected by semantic analysis; use concrete Clarity-compatible types |
 | **Planned** | PyPI release, Clarinet integration, source maps ([ROADMAP.md](ROADMAP.md)) |
 
 **Token:** none. This project has no token, and none is planned. The token template is for your own contracts.
@@ -95,7 +96,7 @@ Construct by construct:
 | `if` without `else`, then more statements | only a single `return err(...);` can return early | 🚧 in progress |
 | `for` / `while` | lowered to `fold` over an inline lambda (invalid) | 🚧 in progress |
 | `match` | arms are dropped | 🚧 in progress |
-| generic type parameters | lowered to `int` | 🚧 in progress ([#12](https://github.com/cryptuon/stxscript/issues/12)) |
+| generic type parameters | rejected by semantic analysis; no Clarity output is generated | ❌ unsupported ([#12](https://github.com/cryptuon/stxscript/issues/12)) |
 | `string<N>`, `utf8<N>` | `(string-ascii N)`, `(string-utf8 N)`; bare `string` is rejected | ✅ works ([#16](https://github.com/cryptuon/stxscript/issues/16)) |
 | `list<T, N>` | `(list N T)`; a list without a maximum length is rejected | ✅ works ([#17](https://github.com/cryptuon/stxscript/issues/17)) |
 | `contract-caller`, `block-height`, `stx-transfer?` | other Stacks built-ins | 📋 planned |
@@ -240,7 +241,8 @@ StxScript compiles a growing subset of Clarity. Being specific about what it doe
   - `let`/`const` inside a function emit `define-data-var` / `define-constant` instead of a `let` binding;
   - `for`/`while` lower to `fold` over an inline `lambda`, which Clarity does not have;
   - `match` keeps only the subject and drops the arms;
-  - generic type parameters are lowered to `int`.
+  - generic type parameters are rejected by semantic analysis instead of being lowered to `int`;
+  - `list<T>` emits `(list T)` without the maximum length Clarity requires.
 - **Almost no Stacks built-ins yet.** Only `this` (compiled to `tx-sender`) is exposed; `contract-caller`, `block-height`/`stacks-block-height`, `stx-transfer?` and similar are not, so most real token contracts still need hand-written Clarity ([#8](https://github.com/cryptuon/stxscript/issues/8)). Output targets an explicit Clarity version (`--clarity-version`, 4, 5 or 6, default 6), and a small set of newer built-ins is exposed and gated by version (for example `restrictAssets`, `asContract`, `ed25519Verify`, `verifyMerkleProof`); using one above the target version is a compile error.
 - **Output review is on you.** StxScript does not replace an audit. Treat the generated `.clar` as the source of truth, and run `clarinet check` and your tests on it.
 - **Not a formal verifier.** StxScript performs static type checking and linting; it does not prove functional correctness.
@@ -254,7 +256,7 @@ Parsed by the grammar today. Items marked *(in progress)* parse but do not yet g
 - **Variables and constants** with `let` and `const` (top-level `let` becomes a data variable read with `var-get`; `let`/`const` inside a function: *in progress*)
 - **Functions** with `@public`, `@readonly` decorators
 - **Type system** - int, uint, bool, sized strings (`string<N>` for ASCII, `utf8<N>` for UTF-8), principal, buffer, Optional, Response, List *(no max length yet: in progress)*, Map, tuples
-- **Type aliases** - `type Amount = uint;` (generics parse but are lowered to `int`: *in progress*)
+- **Type aliases** - `type Amount = uint;` (generic type parameters are rejected: *unsupported*)
 - **Control flow** - if/else; match, for and while *(in progress)*
 - **Lambda expressions** - a top-level typed lambda `const dbl = (x: uint): uint => x * 2u;` compiles to a private function; lambdas without a return type, or inside functions, are not supported yet
 - **Traits and interfaces** - trait definitions and `@implements` contracts

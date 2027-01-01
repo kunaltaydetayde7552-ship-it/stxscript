@@ -123,11 +123,9 @@ let transfer_amount: Amount = 1000u;
 
 ### Generic Types
 
-```typescript
-function identity<T>(value: T): T {
-    return value;
-}
-```
+Generic function and type-parameter declarations are not supported yet. The
+semantic analyzer rejects them because Clarity has no generic functions; use
+concrete Clarity-compatible types instead.
 
 ## Project Setup
 

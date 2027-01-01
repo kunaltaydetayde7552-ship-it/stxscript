@@ -33,7 +33,7 @@ Welcome to the StxScript documentation! StxScript is a TypeScript-inspired trans
 - Control flow (if/else, match expressions)
 - Loops (for, while)
 - Data structures (lists, tuples, maps, optionals)
-- Generic types and type aliases
+- Type aliases (generic type declarations are rejected by semantic analysis)
 - Lambda expressions
 - Traits and interfaces
 - Import/export system

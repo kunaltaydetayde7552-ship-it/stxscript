@@ -140,10 +140,10 @@ class ClarityGenerator:
         return f"(buff {size})"
 
     def generate_TypeParameter(self, node: TypeParameter) -> str:
-        """Generate type parameter - use int as default (type erasure)"""
-        # Clarity doesn't have generics, so we use a default type
-        # The semantic analyzer has already validated type compatibility
-        return "int"
+        """Reject an unhandled generic type parameter defensively."""
+        raise ValueError(
+            f"Generic type parameters are not supported: '{node.name}'"
+        )
 
     def generate_ListType(self, node: ListType) -> str:
         elem = self.generate(node.element_type) if node.element_type else "int"

@@ -184,15 +184,9 @@ function getBalance(account: principal): uint {
 
 ### Generic Functions
 
-```typescript
-function identity<T>(value: T): T {
-    return value;
-}
-
-function swap<T, U>(a: T, b: U): { first: U, second: T } {
-    return { first: b, second: a };
-}
-```
+Generic function declarations are reserved for future language support. The
+semantic analyzer rejects type parameters because Clarity has no generic
+functions; use concrete Clarity-compatible types instead.
 
 ## Expressions
 

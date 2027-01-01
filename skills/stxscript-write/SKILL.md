@@ -73,7 +73,9 @@ Avoid these, or hand-write the Clarity for that part. Each has an open issue in 
 | Early returns in `if` without `else` (#4) | only a single `return err(...);` before more statements is accepted | for other returns, put the remaining code in an explicit `else` |
 | `for` / `while` (#6) | `fold` over an inline `lambda` | no loops; use list functions in hand-written Clarity |
 | `match` (#7) | `(match x)` with all arms dropped | nested `if`/`else` |
-| Generic functions `<T>` (#12) | type parameters lowered to `int` | concrete types |
+| `list<T>` type (#17) | `(list T)` with no maximum length | patch to `(list N T)` |
+| `unwrap!(x)` / `x!` (#20) | a hard-coded error value (`(err u0)`, or `(err "Unwrap failed")` for `x!`) | `x ?? default`, or patch the error code |
+| Generic functions `<T>` (#12) | rejected by semantic analysis before Clarity generation | concrete types |
 | Stacks built-ins: `block-height`, `stx-transfer?`, hashing (#8, #26) | not available (`Undefined function`/`symbol`) | hand-written Clarity |
 | Tuple-typed `let` or tuple return types | `Type mismatch: cannot assign { ... } to { ... }` | return the fields separately, or patch the `.clar` |
 
